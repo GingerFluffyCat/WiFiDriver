@@ -628,7 +628,7 @@ void StationMode::onScanFrame(const uint8_t* frame, size_t len) {
     } catch (...) { /* garbled frame at high rate */ }
 }
 
-ApInfo StationMode::scanForSsid(const char* ssid, int channelHint, int perChannelMs) {
+ApInfo StationMode::scanForSsid(const char* ssid, int channelHint, int perChannelMs, bool hintOnly) {
     using namespace std::chrono;
     // Restore MONITOR-mode DIG bounds (sensitive) for the scan. arm() switches DIG to connected
     // bounds (desensitized) for the strong-signal auth via SetLinkRssi, and on a FAILED arm the
@@ -649,6 +649,7 @@ ApInfo StationMode::scanForSsid(const char* ssid, int channelHint, int perChanne
                        149, 153, 157, 161, 165 };      // UNII-3
     for (int ch : channels) {
         if (ch <= 0) continue;
+        if (hintOnly && ch != channelHint) break;   // reconnect fast path: the known channel only
         { std::lock_guard<std::mutex> lk(_scanMtx); _scanResult = ApInfo{}; }   // reset per channel — don't carry a bleed match over
         _rm.set_channel_bwmode((uint8_t)ch, 0, CHANNEL_WIDTH_20);  // tune radio (devourer API)
         auto t0 = steady_clock::now();

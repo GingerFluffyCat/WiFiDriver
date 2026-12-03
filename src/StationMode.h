@@ -20,7 +20,8 @@ public:
     bool sendAssocRequest(const MacAddr& self, const MacAddr& bssid, const char* ssid);
     // Beacon scan: sweep channel hint + 5GHz UNII-1 (36..48), collect beacons,
     // return the matching AP (BSSID/channel/RSN). Channel set on the radio.
-    ApInfo scanForSsid(const char* ssid, int channelHint, int perChannelMs);
+    // hintOnly: listen on channelHint alone (a reconnect to an AP whose channel we already know).
+    ApInfo scanForSsid(const char* ssid, int channelHint, int perChannelMs, bool hintOnly = false);
     // Cipher negotiated from the AP's beacon, used to build the assoc RSN IE.
     void setNegotiatedCipher(uint32_t pairwise, uint32_t group) { _pairwise = pairwise; _group = group; }
     void setPmf(int p) { _pmf = p; }    // 0=off 1=capable 2=required (RSN caps in assoc-req)
